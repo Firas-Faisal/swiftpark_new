@@ -1,0 +1,125 @@
+{
+  "project_info": {
+    "project_number": "443687848456",
+    "firebase_url": "https://swiftpark-8ad2f-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "swiftpark-8ad2f",
+    "storage_bucket": "swiftpark-8ad2f.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:443687848456:android:2e2a9918b46e4c6c6f5fbd",
+        "android_client_info": {
+          "package_name": "com.example.app_to_scan_qr_swiftpark"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsBCildLkpv6WNI4zY3JMDKN6z-RX_ce4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:443687848456:android:1508bf537e40a2f16f5fbd",
+        "android_client_info": {
+          "package_name": "com.example.scanner_for_swiftpark"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsBCildLkpv6WNI4zY3JMDKN6z-RX_ce4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:443687848456:android:7a5f43ff914c4ee36f5fbd",
+        "android_client_info": {
+          "package_name": "com.example.swift_park"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsBCildLkpv6WNI4zY3JMDKN6z-RX_ce4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:443687848456:android:e66c88cda9b399466f5fbd",
+        "android_client_info": {
+          "package_name": "com.example.swiftpark_admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsBCildLkpv6WNI4zY3JMDKN6z-RX_ce4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:443687848456:android:a52b9c8152b7ee666f5fbd",
+        "android_client_info": {
+          "package_name": "com.example.swiftpark_admin_panel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsBCildLkpv6WNI4zY3JMDKN6z-RX_ce4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:443687848456:android:b549ce9f5897c2e16f5fbd",
+        "android_client_info": {
+          "package_name": "com.example.swiftpark_new"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsBCildLkpv6WNI4zY3JMDKN6z-RX_ce4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,77 @@
+name: swiftpark_new
+description: "A new Flutter project."
+
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.4
+
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+
+  cupertino_icons: ^1.0.8
+  cached_network_image: ^3.4.1
+  cloud_firestore: ^5.4.5
+  connectivity_plus: ^6.1.0
+  easy_stepper: ^0.8.5+1
+  firebase_auth: ^5.3.2
+  firebase_core: ^3.7.0
+  firebase_crashlytics: ^4.1.4
+  firebase_database: ^11.1.5
+  firebase_storage: ^12.3.5
+  flutter_native_splash: ^2.4.2
+  flutter_spinkit: ^5.2.1
+  get: ^4.6.6
+  get_storage: ^2.1.1
+  google_fonts: ^6.2.1
+  google_sign_in: ^6.2.2
+  http: ^1.2.2
+  iconsax: ^0.0.8
+  image_picker: ^1.1.2
+  intl: ^0.19.0
+  logger: ^2.4.0
+  qr_flutter: ^4.1.0
+  shimmer: ^3.0.0
+  smooth_page_indicator: ^1.2.0+3
+  url_launcher: ^6.3.1
+  flutter_launcher_icons: ^0.14.1
+  uni_links: ^0.5.1
+  lottie: ^3.1.3
+  synchronized: ^3.3.0+3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+
+  flutter_lints: ^4.0.0
+
+
+flutter:
+
+
+  uses-material-design: true
+
+  assets:
+    - assets/image/on_boarding_image/car_drive.gif
+    - assets/image/on_boarding_image/easy_pay.gif
+    - assets/image/on_boarding_image/qrscan.gif
+    - assets/logos/swiftpark_logo4.png
+    - assets/logos/swiftpark_logo5.png
+    - assets/logos/swiftpark_logo.png
+    - assets/logos/google_logo.png
+    - assets/logos/facebook_logo.png
+    - assets/image/animation/mail_icon.gif
+    - assets/image/animation/successfully_created_account.gif
+    - assets/image/animation/delivered_email.gif
+    - assets/image/animation/docerAnimation.json
+    - assets/image/animation/check_register.json
+    - assets/image/user/user.png
+    - assets/image/parking.jpeg
+    - assets/image/

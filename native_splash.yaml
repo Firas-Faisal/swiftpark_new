@@ -1,0 +1,12 @@
+flutter_native_splash:
+  android: true
+  ios: true
+
+  color: "#F0DFC8"
+  image: "assets/logos/swiftpark_logo.png"
+
+  android_12: 
+    color: "#F0DFC8"
+    image: "assets/logos/swiftpark_logo.png"
+
+
