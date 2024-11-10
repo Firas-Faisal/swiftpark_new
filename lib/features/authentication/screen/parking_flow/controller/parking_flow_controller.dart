@@ -28,6 +28,7 @@ class ParkingFlowController extends GetxController {
         .i("Initial Stage: ${sessionStage.value}, Step: ${currentStep.value}");
     listenToSessionChanges();
 
+    // Initialize the deep link listener
     _initDeepLinkListener();
   }
 
@@ -35,16 +36,84 @@ class ParkingFlowController extends GetxController {
   void _initDeepLinkListener() {
     logger.d("_initDeepLinkListener is running");
 
-    _deepLinkSubscription = uriLinkStream.listen((Uri? uri) async {
-      logger.e("Received deep link: $uri");
-      if (uri != null && uri.toString() == 'swiftpark://payment-success') {
-        await _updateSessionToPaid();
+    // Ensure that the listener is subscribed to the correct stream
+    _deepLinkSubscription = uriLinkStream.listen(
+      (Uri? uri) {
+        if (uri != null) {
+          logger.d("Deep link received: $uri");
+          _handleDeepLink(uri);
+        } else {
+          logger.d("Deep link is null");
+        }
+      },
+      onError: (error) {
+        logger.e("Failed to receive deep link: $error");
+      },
+    );
+
+    // Handle the case where the app was launched via a deep link
+    _handleInitialDeepLink();
+  }
+
+  Future<void> _handleInitialDeepLink() async {
+    try {
+      final String? initialLink =
+          await getInitialLink(); // Get the initial deep link as String
+      if (initialLink != null) {
+        final Uri? initialUri =
+            Uri.tryParse(initialLink); // Convert String to Uri
+        if (initialUri != null) {
+          logger.d("App launched with deep link: $initialUri");
+          _handleDeepLink(initialUri);
+        } else {
+          logger.d("Invalid URI format: $initialLink");
+        }
       } else {
-        logger.e("Unrecognized deep link received: $uri");
+        logger.d("No initial deep link found");
       }
-    }, onError: (error) {
-      logger.e("Failed to receive deep link: $error");
-    });
+    } catch (e) {
+      logger.e("Error handling initial deep link: $e");
+    }
+  }
+
+  /// Handles the deep link processing
+  Future<void> _handleDeepLink(Uri uri) async {
+    logger.d("_handleDeepLink called with uri: $uri");
+
+    // Check if the deep link is a valid payment success link
+    if (uri.toString().startsWith('swiftpark://payment-success')) {
+      // Extract query parameters
+      final statusId = uri.queryParameters['status_id'];
+      final billCode = uri.queryParameters['billcode'];
+      final orderId = uri.queryParameters['order_id'];
+      final msg = uri.queryParameters['msg'];
+      final transactionId = uri.queryParameters['transaction_id'];
+
+      // Log the parameters for debugging
+      logger.d(
+          "Deep link parameters: status_id=$statusId, billcode=$billCode, order_id=$orderId, msg=$msg, transaction_id=$transactionId");
+
+      // Check the status and proceed accordingly
+      if (statusId == '1' && msg == 'ok') {
+        logger.d("Payment successful, updating session to paid.");
+
+        // Update session to 'paid' in Firestore
+        await _updateSessionToPaid();
+
+        // Optionally, perform any other actions with the data (e.g., log transaction details, navigate, etc.)
+        // Example: Save transaction ID to Firestore or show a confirmation dialog
+      } else {
+        // Handle failure or errors from the deep link
+        logger.e(
+            "Payment failed or invalid response. Status ID: $statusId, Message: $msg");
+
+        // Optionally, show an error message to the user
+        Get.snackbar("Payment Failed",
+            "Transaction was not successful. Please try again.");
+      }
+    } else {
+      logger.d("Unrecognized deep link received: $uri");
+    }
   }
 
   /// Listen to Firestore document for session changes
@@ -77,7 +146,7 @@ class ParkingFlowController extends GetxController {
   }
 
   /// Update session stage based on Firestore or deep link
-  updateSessionStage(String newStage) {
+  void updateSessionStage(String newStage) {
     switch (newStage) {
       case 'inside':
         sessionStage.value = SessionStage.inside;
@@ -115,13 +184,11 @@ class ParkingFlowController extends GetxController {
           .collection('Users')
           .doc(userId)
           .update({'SessionStage': 'paid'});
-
       logger.i("Session stage updated to 'paid' in Firebase.");
-      await updateSessionStage('paid');
+      updateSessionStage('paid');
 
-      // After updating the session, navigate to the success screen
-      Get.offAll(
-          () => const PaymentSuccessScreen()); // Navigate to success screen
+      await Future.delayed(const Duration(milliseconds: 500));
+      logger.d("Navigating to PaymentSuccessScreen...");
     } catch (e) {
       logger.e("Error updating session stage to 'paid': $e");
     }

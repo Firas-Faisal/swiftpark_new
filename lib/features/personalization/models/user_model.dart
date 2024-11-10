@@ -21,6 +21,8 @@ class UserModel {
   int elapsedTime;
   double amountDue;
   // Constructor for UserModel
+  // Fields for storing the latest transaction
+
   UserModel({
     required this.id,
     required this.firstname,

@@ -4,7 +4,6 @@ import 'package:swiftpark_new/data/repositories.authentication/user/user_reposit
 import 'package:swiftpark_new/features/personalization/models/user_model.dart';
 import 'package:swiftpark_new/utils/constants/enums.dart';
 
-
 class SessionService {
   final UserRepository _userRepository = Get.find<UserRepository>();
 

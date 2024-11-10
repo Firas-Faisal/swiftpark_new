@@ -56,7 +56,7 @@ class ParkingTimeScreen extends StatelessWidget {
                           return ContainerParkingTime(
                             text: controller.timerService.formattedTime.value ==
                                     '0 hours 0 minutes'
-                                ? '--' // Or another placeholder text
+                                ? controller.timerService.formattedTime.value
                                 : controller.timerService.formattedTime.value,
                             textStyle: const TextStyle(
                               fontSize: 24,
@@ -93,7 +93,7 @@ class ParkingTimeScreen extends StatelessWidget {
                           return ContainerParkingTime(
                             text: controller.timerService.paymentAmount.value ==
                                     'RM 0.00'
-                                ? '--' // Or another placeholder text
+                                ? controller.timerService.paymentAmount.value
                                 : controller.timerService.paymentAmount.value,
                             textStyle: const TextStyle(
                               fontSize: 24,

@@ -32,6 +32,39 @@ class UserRepository extends GetxController {
     }
   }
 
+  // Error handler
+  void _handleError(dynamic e) {
+    if (e is FirebaseException) {
+      throw SwiftFirebaseAuthException(e.code).message;
+    } else if (e is PlatformException) {
+      throw SwiftPlatformException(e.code).message;
+    } else {
+      throw 'An error occurred. Please try again later';
+    }
+  }
+
+  Future<int> fetchElapsedTime(String userId) async {
+    try {
+      final doc = await _db.collection('Users').doc(userId).get();
+      return doc.data()?['ElapsedTime'] ?? 0;
+    } catch (e) {
+      _handleError(e);
+      return 0;
+    }
+  }
+
+  // Update elapsed time in Firebase
+  Future<void> updateElapsedTime(String userId, int elapsedTime) async {
+    try {
+      await _db.collection('Users').doc(userId).update({
+        'ElapsedTime': elapsedTime,
+        'LastSessionUpdate': Timestamp.now(),
+      });
+    } catch (e) {
+      _handleError(e);
+    }
+  }
+
   // Function to get user data from Firebase based on user ID
   Future<UserModel> fetchUserDetails() async {
     try {

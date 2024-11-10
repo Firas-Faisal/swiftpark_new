@@ -263,7 +263,6 @@ class UserController extends GetxController {
     user.value.lastSessionUpdate = Timestamp.now();
     await userRepository.updateSingleField({
       'SessionStage': newStage,
-      'LastSessionUpdate': user.value.lastSessionUpdate,
     });
     user.refresh();
   }

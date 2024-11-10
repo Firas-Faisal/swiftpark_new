@@ -3,12 +3,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:logger/logger.dart';
 import 'package:http/http.dart' as http;
 import 'package:swiftpark_new/features/personalization/controllers/user_controller.dart';
+import 'package:url_launcher/url_launcher.dart'; // Import url_launcher
 
 class ToyyibPayService {
   static const String _baseUrl = 'https://dev.toyyibpay.com/';
   static const String _apiKey =
       'b9tbrvq3-8bw7-rr22-mubk-bvd8soff8as8'; // Replace with your API key
-  static const String _categoryId = 'k4s5y54n'; // Replace with your category ID
+  static const String _categoryId = '0uccoq5h'; // Replace with your category ID
   final controller = UserController.instance;
 
   // Initialize logger
@@ -43,11 +44,12 @@ class ToyyibPayService {
       'billReturnUrl': returnUrl, // Redirect URL after payment
       'billCallbackUrl':
           callbackUrl ?? '', // Optional: Callback URL for backend processing
-      'billExternalReferenceNo':
-          'SWIFTPARK_${DateTime.now().millisecondsSinceEpoch}',
+
       'billTo': customerName,
       'billEmail': customerEmail,
       'billPhone': customerPhone,
+      "billPaymentChannel": "2",
+      "billChargeToCustomer": "0",
     };
 
     // Log the request body
@@ -79,6 +81,9 @@ class ToyyibPayService {
           final paymentLink = '$_baseUrl${data[0]['BillCode']}';
           logger.i("Generated payment link: $paymentLink");
 
+          // Launch the payment URL
+          await _launchPaymentUrl(paymentLink);
+
           return paymentLink;
         } else {
           // Handle case where response data is empty
@@ -98,6 +103,32 @@ class ToyyibPayService {
     // Log the return of a null value in case of failure
     logger.w("Returning null, failed to create payment link.");
     return null;
+  }
+
+  /// Launches the payment URL using url_launcher package
+  /// Launches the payment URL using url_launcher package
+  Future<void> _launchPaymentUrl(String paymentUrl) async {
+    final Uri paymentUri = Uri.parse(paymentUrl);
+    if (paymentUri.scheme == 'https' || paymentUri.scheme == 'http') {
+      logger.i('Attempting to launch payment URL: $paymentUrl');
+      try {
+        bool launched = await launchUrl(paymentUri);
+        if (!launched) {
+          _showErrorMessage('Could not launch payment URL: $paymentUrl');
+        }
+      } catch (e) {
+        _showErrorMessage(
+            'An error occurred while launching the payment URL: $e');
+      }
+    } else {
+      _showErrorMessage('Invalid payment URL: $paymentUrl');
+    }
+  }
+
+  /// Shows an error message using the logger and a snackbar
+  void _showErrorMessage(String message) {
+    logger.e(message);
+    // You can also use a dialog or snackbar to display the error in the UI.
   }
 
   /// Updates the sessionStage in Firestore to 'paid' after successful payment

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:logger/logger.dart';
 import 'package:swiftpark_new/features/personalization/controllers/user_controller.dart';
 
 class ParkingTimerService extends GetxService {
@@ -9,7 +10,8 @@ class ParkingTimerService extends GetxService {
   final formattedTime = '0 hours 0 minutes'.obs;
   final paymentAmount = 'RM 0.00'.obs;
   final controller = UserController.instance;
-  final double ratePerMinute = 0.20; // Set the rate here
+  final double ratePerMinute = 1.00; // Set the rate here
+  final Logger logger = Logger();
 
   Timer? _timer;
 
@@ -48,18 +50,24 @@ class ParkingTimerService extends GetxService {
   }
 
   void startElapsedTimeTimer() {
-    _timer = Timer.periodic(const Duration(minutes: 1), (timer) {
-      elapsedTime.value += 60; // Increment by 60 seconds every minute
+    if (_timer != null && _timer!.isActive) {
+      logger.w("Timer already running. Ignoring new start.");
+      return;
+    }
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      elapsedTime.value += 60; // Increment by 60 seconds
+      logger.d("Elapsed Time: ${elapsedTime.value} seconds");
+
       formattedTime.value = formatDuration(elapsedTime.value);
       paymentAmount.value = calculatePayment(elapsedTime.value);
-
-      // Update Firestore every minute
       updateElapsedTimeInFirebase();
     });
   }
 
   void stopElapsedTimeTimer() {
     _timer?.cancel();
+    _timer = null; // Clear timer reference
   }
 
   Future<void> resetElapsedTime() async {
