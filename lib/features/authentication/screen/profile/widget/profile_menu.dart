@@ -5,12 +5,12 @@ import 'package:swiftpark_new/utils/constants/sizes.dart';
 class SwiftProfileMenu extends StatelessWidget {
   const SwiftProfileMenu(
       {super.key,
-      this.icon = Iconsax.arrow_right_34,
+      this.icon,
       required this.onPressed,
       required this.title,
       required this.value});
 
-  final IconData icon;
+  final IconData? icon;
   final VoidCallback onPressed;
   final String title, value;
   @override

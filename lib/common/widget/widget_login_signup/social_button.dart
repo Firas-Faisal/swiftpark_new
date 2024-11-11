@@ -5,7 +5,6 @@ import 'package:swiftpark_new/utils/constants/colors.dart';
 import 'package:swiftpark_new/utils/constants/image_strings.dart';
 import 'package:swiftpark_new/utils/constants/sizes.dart';
 
-
 class SwiftSocialButton extends StatelessWidget {
   const SwiftSocialButton({
     super.key,

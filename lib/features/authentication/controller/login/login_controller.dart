@@ -88,31 +88,30 @@ class LoginController extends GetxController {
   // Google Sign in
   Future<void> googleSignIn() async {
     try {
-      // Start Loader
       SwiftFullScreenLoader.openLoadingDialog(
           'Logging you in...', SwiftImages.docerAnimation);
 
-      // Check internet connection
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
         SwiftFullScreenLoader.stopLoading();
         return;
       }
 
-      // Login user in the Firebase Authentication
+      // Login user in Firebase Authentication
       final userCredentials =
           await AuthenticationRepository.instance.signInWithGoogle();
 
-      // Save user record
+      // Save user record and wait for it to complete
       await userController.saveUserRecord(userCredentials);
 
-      // Stop Loader
+      // Important: Wait for the user data to be properly fetched
+      await userController.fetchUserRecord();
+
       SwiftFullScreenLoader.stopLoading();
 
-      // Redirect to appropriate screen
+      // Only redirect after we're sure we have the user data
       AuthenticationRepository.instance.screenRedirect();
     } catch (e) {
-      // Remove loader
       SwiftFullScreenLoader.stopLoading();
       SwiftLoaders.errorSnackBar(
         title: 'Oh snap!',

@@ -22,7 +22,9 @@ class UserModel {
   double amountDue;
   // Constructor for UserModel
   // Fields for storing the latest transaction
-
+  String? paymentStatus;
+  String? transactionId;
+  String? billCode;
   UserModel({
     required this.id,
     required this.firstname,
@@ -37,6 +39,9 @@ class UserModel {
     this.lastSessionUpdate,
     this.elapsedTime = 0,
     this.amountDue = 0.0,
+    this.paymentStatus,
+    this.transactionId,
+    this.billCode,
   });
 
   // Helper function to get the full name
@@ -85,6 +90,9 @@ class UserModel {
       'LastSessionUpdate': lastSessionUpdate,
       'ElapsedTime': elapsedTime,
       'AmountDue': amountDue,
+      'PaymentStatus': paymentStatus,
+      'TransactionId': transactionId,
+      'BillCode': billCode,
     };
   }
 

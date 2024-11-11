@@ -84,6 +84,7 @@ class ProfileScreen extends StatelessWidget {
               onPressed: () => Get.to(
                 () => const ChangeName(),
               ),
+              icon: Iconsax.arrow_right_34,
             ),
             SwiftProfileMenu(
               title: 'username',
@@ -91,6 +92,7 @@ class ProfileScreen extends StatelessWidget {
               onPressed: () => Get.to(
                 () => const ChangeUsername(),
               ),
+              icon: Iconsax.arrow_right_34,
             ),
 
             const SizedBox(
@@ -129,13 +131,6 @@ class ProfileScreen extends StatelessWidget {
               title: 'E-mail',
               value: controller.user.value.email,
               onPressed: () {},
-            ),
-            SwiftProfileMenu(
-              title: 'Phone number',
-              value: controller.user.value.phoneNumber,
-              onPressed: () => Get.to(
-                () => const ChangePhoneNumber(),
-              ),
             ),
 
             const Divider(),

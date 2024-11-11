@@ -39,6 +39,26 @@ class UserController extends GetxController {
     fetchUserRecord();
   }
 
+  Future<String?> fetchTransactionId() async {
+    try {
+      final docSnapshot = await FirebaseFirestore.instance
+          .collection('Users')
+          .doc(user.value.id)
+          .get();
+
+      if (docSnapshot.exists) {
+        return docSnapshot.data()?['TransactionId'];
+      } else {
+        return null;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print("Error fetching TransactionId: $e");
+      }
+      return null;
+    }
+  }
+
   ///Fetch User Record
   Future<void> fetchUserRecord() async {
     try {

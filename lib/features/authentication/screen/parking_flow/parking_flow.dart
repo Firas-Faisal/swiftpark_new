@@ -18,25 +18,25 @@ class ParkingFlowScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          Obx(() => EasyStepper(
-                activeStep: controller.currentStep.value,
-                steps: const [
-                  EasyStep(
-                      icon: Icon(Icons.qr_code, size: 20), title: "Scan QR"),
-                  EasyStep(
-                      icon: Icon(Icons.timer, size: 20), title: "Parking Time"),
-                  EasyStep(
-                      icon: Icon(Icons.check_circle, size: 20),
-                      title: "Success"),
-                ],
-                stepRadius: 20,
-                internalPadding: 4,
-                activeStepBackgroundColor: Colors.blueAccent,
-                activeStepTextColor: Colors.white,
-                unreachedStepTextColor: Colors.grey,
-                finishedStepTextColor: Colors.green,
-                showTitle: true,
-              )),
+          Obx(
+            () => EasyStepper(
+              activeStep: controller.currentStep.value,
+              steps: const [
+                EasyStep(icon: Icon(Icons.qr_code, size: 20), title: "Scan QR"),
+                EasyStep(
+                    icon: Icon(Icons.timer, size: 20), title: "Parking Time"),
+                EasyStep(
+                    icon: Icon(Icons.check_circle, size: 20), title: "Exit"),
+              ],
+              stepRadius: 20,
+              internalPadding: 15,
+              activeStepBackgroundColor: const Color(0xFF007B83),
+              activeStepTextColor: Colors.black,
+              unreachedStepTextColor: const Color(0xFF9E9E9E),
+              finishedStepTextColor: const Color(0xFF2A9D8F),
+              showTitle: true,
+            ),
+          ),
           Expanded(
             child: Obx(() => controller.screens[controller.currentStep.value]),
           ),

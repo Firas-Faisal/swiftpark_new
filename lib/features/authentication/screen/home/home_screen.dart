@@ -60,25 +60,29 @@ class HomeScreen extends StatelessWidget {
                                 color: SwiftColors.white,
                               ),
                             ),
-                            Obx(
-                              () {
-                                if (controller.profileloading.value) {
-                                  // Display shimmer loader
-                                  return const SwiftShimmerEffect(
-                                      height: 88, width: 13);
-                                } else {
-                                  return Text(
-                                    controller.user.value.fullName,
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.montserrat(
-                                      fontSize:
-                                          29, // Adjust the font size as needed
-                                      fontWeight: FontWeight.bold,
-                                      color: SwiftColors.white,
-                                    ),
-                                  );
-                                }
-                              },
+                            Flexible(
+                              child: Obx(
+                                () {
+                                  if (controller.profileloading.value) {
+                                    // Display shimmer loader
+                                    return const SwiftShimmerEffect(
+                                        height: 88, width: 13);
+                                  } else {
+                                    return Text(
+                                      controller.user.value.fullName,
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.montserrat(
+                                        fontSize:
+                                            29, // Adjust the font size as needed
+                                        fontWeight: FontWeight.bold,
+                                        color: SwiftColors.white,
+                                      ),
+                                      overflow: TextOverflow
+                                          .ellipsis, // Adds "..." if the text is too long
+                                    );
+                                  }
+                                },
+                              ),
                             ),
                           ],
                         ),
@@ -96,14 +100,15 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 16),
                   Image.asset(
-                    'assets/image/parking_layout.png', // Replace with your uploaded image asset path
-                    width: 300, // Adjust width to your needs
-                    height: 300, // Adjust height to your needs
-                    fit: BoxFit.cover,
+                    'assets/image/parking3.webp', // Replace with your uploaded image asset path
+                    width: 400, // Adjust the width to a smaller size
+                    fit: BoxFit
+                        .contain, // Ensure the entire image fits and shrinks to fit the bounds
                   ),
+
                   const SizedBox(height: 16),
                   Text(
-                    '1 hour = RM 4.00\n(Payment begins after 15 minutes)',
+                    '1 minute = RM 1.00',
                     style: GoogleFonts.montserrat(
                       fontSize: 16,
                       color: Colors.black,
@@ -147,6 +152,25 @@ class HomeScreen extends StatelessWidget {
                         ],
                       );
                     },
+                  ),
+                  const SizedBox(height: 16),
+
+                  Text(
+                    'Green = Free',
+                    style: GoogleFonts.montserrat(
+                      fontSize: 16,
+                      color: Colors.green,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+
+                  Text(
+                    'Red = Occupied',
+                    style: GoogleFonts.montserrat(
+                      fontSize: 16,
+                      color: Colors.red,
+                    ),
                   ),
                 ],
               ),

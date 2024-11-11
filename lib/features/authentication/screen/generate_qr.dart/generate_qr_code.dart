@@ -27,6 +27,12 @@ class QRScreen extends StatelessWidget {
                         data: controller.user.value.id,
                         size: 200,
                       ),
+                      const SizedBox(
+                        height: 20,
+                      ),
+                      const Text(
+                        'Please scan the QR at the boom Gate to open it',
+                      )
                     ],
                   ),
                 ),

@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
+import 'package:swiftpark_new/features/personalization/models/transaction_model.dart';
 import 'package:uni_links/uni_links.dart';
 import 'package:swiftpark_new/features/authentication/screen/generate_qr.dart/generate_qr_code.dart';
 import 'package:swiftpark_new/features/authentication/screen/parking_time/parking_time.dart';
@@ -96,7 +97,19 @@ class ParkingFlowController extends GetxController {
       // Check the status and proceed accordingly
       if (statusId == '1' && msg == 'ok') {
         logger.d("Payment successful, updating session to paid.");
+        await _saveTransaction(
+          userId: controller.user.value.id,
+          transactionId: transactionId!,
+          billCode: billCode!,
+          paymentStatus: 'Success',
+        );
 
+        // Update UserModel with recent transaction details
+        await _updateUserWithTransaction(
+          transactionId: transactionId,
+          billCode: billCode,
+          paymentStatus: 'Success',
+        );
         // Update session to 'paid' in Firestore
         await _updateSessionToPaid();
 
@@ -115,6 +128,48 @@ class ParkingFlowController extends GetxController {
       logger.d("Unrecognized deep link received: $uri");
     }
   }
+//
+
+// Save a transaction in the `transactions` collection
+  Future<void> _saveTransaction({
+    required String userId,
+    required String transactionId,
+    required String billCode,
+    required String paymentStatus,
+  }) async {
+    final transaction = TransactionModel(
+      userId: userId,
+      transactionId: transactionId,
+      billCode: billCode,
+      paymentStatus: paymentStatus,
+      timestamp: Timestamp.now(),
+    );
+
+    await FirebaseFirestore.instance
+        .collection('transactions')
+        .add(transaction.toJson());
+
+    logger.d("Transaction saved successfully in transactions collection.");
+  }
+
+// Update UserModel with the latest transaction details
+  Future<void> _updateUserWithTransaction({
+    required String transactionId,
+    required String billCode,
+    required String paymentStatus,
+  }) async {
+    final userId = controller.user.value.id;
+    final userRef = FirebaseFirestore.instance.collection('Users').doc(userId);
+
+    await userRef.update({
+      'TransactionId': transactionId,
+      'BillCode': billCode,
+      'PaymentStatus': paymentStatus,
+    });
+
+    logger.d("User model updated with the latest transaction details.");
+  }
+//
 
   /// Listen to Firestore document for session changes
   void listenToSessionChanges() {
