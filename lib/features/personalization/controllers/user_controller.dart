@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:logger/logger.dart';
 import 'package:swiftpark_new/common/widget/loader/loaders.dart';
 import 'package:swiftpark_new/data/repositories.authentication/authentication/authentication_repositories.dart';
 import 'package:swiftpark_new/data/repositories.authentication/user/user_repository.dart';
@@ -23,6 +24,7 @@ class UserController extends GetxController {
   Rx<UserModel> user = UserModel.empty().obs;
 
   final qrScanned = false.obs; // Track QR scan state
+  final Logger _logger = Logger();
 
   final hidePassword = false.obs;
   var elapsedTime = 0.obs;
@@ -36,47 +38,49 @@ class UserController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    fetchUserRecord();
-  }
+    _logger.i('Initializing UserController...');
 
-  Future<String?> fetchTransactionId() async {
-    try {
-      final docSnapshot = await FirebaseFirestore.instance
-          .collection('Users')
-          .doc(user.value.id)
-          .get();
-
-      if (docSnapshot.exists) {
-        return docSnapshot.data()?['TransactionId'];
-      } else {
-        return null;
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print("Error fetching TransactionId: $e");
-      }
-      return null;
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser != null) {
+      fetchUserRecord(); // Only fetch if user exists
+    } else {
+      _logger.w('No user is currently logged in.');
     }
   }
 
+  ///Fetch User RecordFuture<void> fetchUserRecord() async {
+
   ///Fetch User Record
   Future<void> fetchUserRecord() async {
+    _logger.d('Fetching user record...');
     try {
       profileloading.value = true;
       final user = await userRepository.fetchUserDetails();
       this.user(user);
+      _logger.i("User fetched: ${user.fullName}");
     } catch (e) {
       user(UserModel.empty());
+      _logger.e("Error fetching user: $e");
     } finally {
       profileloading.value = false;
+      _logger.d('Fetching user record completed.');
     }
   }
 
   // Save user Record from any registration form
+// Save user Record from any registration form
   Future<void> saveUserRecord(UserCredential? userCredentials) async {
+    if (userCredentials == null) return;
+
     try {
-      await fetchUserRecord();
-      if (user.value.id.isEmpty && userCredentials != null) {
+      // Check if user record already exists
+      final userDoc = await FirebaseFirestore.instance
+          .collection('Users')
+          .doc(userCredentials.user!.uid)
+          .get();
+
+      if (!userDoc.exists) {
+        // Create a new user document
         final nameParts =
             UserModel.nameParts(userCredentials.user!.displayName ?? '');
         final username =
@@ -97,7 +101,11 @@ class UserController extends GetxController {
 
         await userRepository.saveUserRecord(userData);
       }
+
+      // Fetch the user record after saving
+      await fetchUserRecord();
     } catch (e) {
+      _logger.e('Error saving user record: $e');
       SwiftLoaders.warningSnackBar(
           title: 'Data not saved',
           message: 'Something went wrong while saving your information.');
@@ -106,13 +114,17 @@ class UserController extends GetxController {
 
   // Delete User Record
   void deleteAccountWarningPopUp() {
+    _logger.d('Showing delete account warning popup.');
     Get.defaultDialog(
       contentPadding: const EdgeInsets.all(SwiftSizes.md),
       title: 'Delete Account',
       middleText:
           'Are you sure you want to delete your account? This action cannot be undone and all your data will be lost.',
       confirm: ElevatedButton(
-        onPressed: () async => deleteUserAccount(),
+        onPressed: () async {
+          _logger.d('Delete button pressed.');
+          deleteUserAccount();
+        },
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.red,
           side: const BorderSide(color: Colors.red),
@@ -125,7 +137,10 @@ class UserController extends GetxController {
         ),
       ),
       cancel: OutlinedButton(
-        onPressed: () => Navigator.of(Get.overlayContext!).pop(),
+        onPressed: () {
+          _logger.d('Cancel button pressed.');
+          Navigator.of(Get.overlayContext!).pop();
+        },
         child: const Text('Cancel'),
       ),
     );
@@ -133,6 +148,7 @@ class UserController extends GetxController {
 
   // Delete User Account
   void deleteUserAccount() async {
+    _logger.d('Attempting to delete user account...');
     try {
       SwiftFullScreenLoader.openLoadingDialog(
           'We are deleting your account...', SwiftImages.docerAnimation);
@@ -142,19 +158,21 @@ class UserController extends GetxController {
       final provider =
           auth.authUser!.providerData.map((e) => e.providerId).first;
       if (provider.isNotEmpty) {
-        // Re-verify Auth email
         if (provider == 'google.com') {
           await auth.signInWithGoogle();
           await auth.deleteAccount();
+          _logger.i('User account deleted successfully via Google.');
           SwiftFullScreenLoader.stopLoading();
           Get.offAll(() => const LoginScreen());
         } else if (provider == 'password') {
           await auth.deleteAccount();
+          _logger.i('User account deleted successfully via Email/Password.');
           SwiftFullScreenLoader.stopLoading();
           Get.offAll(() => const LoginScreen());
         }
       }
     } catch (e) {
+      _logger.e('Error deleting user account: $e');
       SwiftFullScreenLoader.stopLoading();
       SwiftLoaders.warningSnackBar(title: 'Error', message: e.toString());
     }
@@ -232,20 +250,6 @@ class UserController extends GetxController {
       imageUploading.value = false;
     }
   }
-
-  // New method to listen for validation changes
-  // void listenForValidationChanges(String uid) {
-  //   FirebaseFirestore.instance.collection('Users').doc(uid).snapshots().listen(
-  //     (DocumentSnapshot snapshot) {
-  //       if (snapshot.exists && snapshot['validated'] == true) {
-  //         // Mark QR code as scanned
-  //         qrScanned.value = true;
-  //         // Navigate to the Parking Time Page only if validated
-  //         Get.off(() => const ParkingTimeScreen());
-  //       }
-  //     },
-  //   );
-  // }
 
   Future<void> enterParking() async => await _updateSessionStage('enter');
   Future<void> insideParking() async => await _updateSessionStage('inside');

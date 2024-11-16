@@ -108,7 +108,7 @@ class HomeScreen extends StatelessWidget {
 
                   const SizedBox(height: 16),
                   Text(
-                    '1 minute = RM 1.00',
+                    '1 hour = RM 1.00',
                     style: GoogleFonts.montserrat(
                       fontSize: 16,
                       color: Colors.black,

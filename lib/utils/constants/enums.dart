@@ -18,4 +18,4 @@ enum PaymentMethods {
   paytm
 }
 
-enum SessionStage { outside, inside, paid }
+enum SessionStage { outside, inside, paid, value }

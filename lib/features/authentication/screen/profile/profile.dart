@@ -9,7 +9,6 @@ import 'package:swiftpark_new/common/widget/loader/loaders.dart';
 import 'package:swiftpark_new/common/widget/section_heading/section_heading.dart';
 import 'package:swiftpark_new/features/authentication/screen/home/widget/shimmer_effect.dart';
 import 'package:swiftpark_new/features/authentication/screen/profile/widget/change_name.dart';
-import 'package:swiftpark_new/features/authentication/screen/profile/widget/change_phonenumber.dart';
 import 'package:swiftpark_new/features/authentication/screen/profile/widget/change_username.dart';
 import 'package:swiftpark_new/features/authentication/screen/profile/widget/profile_menu.dart';
 import 'package:swiftpark_new/features/personalization/controllers/user_controller.dart';

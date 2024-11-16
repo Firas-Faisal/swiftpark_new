@@ -11,6 +11,7 @@ import 'package:swiftpark_new/data/services/firebase_auth_services.dart';
 import 'package:swiftpark_new/features/authentication/screen/login/login.dart';
 import 'package:swiftpark_new/features/authentication/screen/onboarding/onboarding.dart';
 import 'package:swiftpark_new/features/authentication/screen/signup/verify_email.dart';
+import 'package:swiftpark_new/features/personalization/controllers/user_controller.dart';
 import 'package:swiftpark_new/navigation_menu.dart';
 import 'package:swiftpark_new/utils/exceptions/firebase_auth_exceptions.dart';
 import 'package:swiftpark_new/utils/exceptions/firebase_exceptions.dart';
@@ -208,6 +209,8 @@ class AuthenticationRepository extends GetxController {
       await UserRepository.instance
           .removeUserRecord(_authService.getCurrentUser()!.uid);
       await _authService.getCurrentUser()?.delete();
+      Get.delete<UserController>();
+      Get.put(UserController());
     } on FirebaseAuthException catch (e) {
       _logError('FirebaseAuthException', e);
       throw SwiftFirebaseAuthException(e.code).message;

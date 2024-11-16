@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -46,44 +47,100 @@ class LoginController extends GetxController {
 
   // Email and Password login
   Future<void> emailAndPasswordSignIn() async {
+    if (AuthenticationRepository.instance.authUser != null) {
+      SwiftLoaders.warningSnackBar(
+          title: 'Already Logged In', message: 'You are already logged in.');
+      return;
+    }
+
+    if (!loginFormKey.currentState!.validate()) {
+      SwiftLoaders.errorSnackBar(
+          title: 'Invalid Input',
+          message: 'Please correct the errors in the form.');
+      return;
+    }
+
     try {
-      // Start Loader
       SwiftFullScreenLoader.openLoadingDialog(
           'Logging you in...', SwiftImages.docerAnimation);
 
-      // Check internet connection
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
-        SwiftFullScreenLoader.stopLoading();
+        SwiftLoaders.errorSnackBar(
+            title: 'No Internet',
+            message: 'Please check your internet connection.');
         return;
       }
 
-      // Validate form
-      if (!loginFormKey.currentState!.validate()) {
-        SwiftFullScreenLoader.stopLoading();
-        return;
-      }
-
-      // Save Data if Remember me selected
       if (rememberMe.value) {
         localStorage.write('REMEMBER_ME_EMAIL', email.text.trim());
-        localStorage.write('REMEMBER_ME_PASSWORD', password.text.trim());
       }
 
-      // Login user in the Firebase Authentication
-      // final userCredential = await AuthenticationRepository.instance
-      //     .logInWithEmailAndPassword(email.text.trim(), password.text.trim());
+      final userCredential = await AuthenticationRepository.instance
+          .logInWithEmailAndPassword(email.text.trim(), password.text.trim());
+      // Run these operations in parallel
+      await Future.wait([
+        userController.saveUserRecord(userCredential),
+        userController.fetchUserRecord(),
+      ]);
 
-      // Stop Loader
-      SwiftFullScreenLoader.stopLoading();
-
-      // Redirect to appropriate screen
       AuthenticationRepository.instance.screenRedirect();
     } catch (e) {
+      if (e is FirebaseAuthException) {
+        SwiftLoaders.errorSnackBar(
+          title: 'Authentication Error',
+          message: e.message ?? 'An unknown error occurred',
+        );
+      } else {
+        SwiftLoaders.errorSnackBar(
+          title: 'Login Failed',
+          message: e.toString(),
+        );
+      }
+    } finally {
       SwiftFullScreenLoader.stopLoading();
-      SwiftLoaders.errorSnackBar(title: 'Oh snap!', message: e.toString());
     }
   }
+
+  // Future<void> emailAndPasswordSignIn() async {
+  //   try {
+  //     // Start Loader
+  //     SwiftFullScreenLoader.openLoadingDialog(
+  //         'Logging you in...', SwiftImages.docerAnimation);
+
+  //     // Check internet connection
+  //     final isConnected = await NetworkManager.instance.isConnected();
+  //     if (!isConnected) {
+  //       SwiftFullScreenLoader.stopLoading();
+  //       return;
+  //     }
+
+  //     // Validate form
+  //     if (!loginFormKey.currentState!.validate()) {
+  //       SwiftFullScreenLoader.stopLoading();
+  //       return;
+  //     }
+
+  //     // Save Data if Remember me selected
+  //     if (rememberMe.value) {
+  //       localStorage.write('REMEMBER_ME_EMAIL', email.text.trim());
+  //       localStorage.write('REMEMBER_ME_PASSWORD', password.text.trim());
+  //     }
+
+  //     // Login user in the Firebase Authentication
+  //     final userCredential = await AuthenticationRepository.instance
+  //         .logInWithEmailAndPassword(email.text.trim(), password.text.trim());
+
+  //     // Stop Loader
+  //     SwiftFullScreenLoader.stopLoading();
+
+  //     // Redirect to appropriate screen
+  //     AuthenticationRepository.instance.screenRedirect();
+  //   } catch (e) {
+  //     SwiftFullScreenLoader.stopLoading();
+  //     SwiftLoaders.errorSnackBar(title: 'Oh snap!', message: e.toString());
+  //   }
+  // }
 
   // Google Sign in
   Future<void> googleSignIn() async {

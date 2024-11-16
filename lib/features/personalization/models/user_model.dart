@@ -23,7 +23,6 @@ class UserModel {
   // Constructor for UserModel
   // Fields for storing the latest transaction
   String? paymentStatus;
-  String? transactionId;
   String? billCode;
   UserModel({
     required this.id,
@@ -40,7 +39,6 @@ class UserModel {
     this.elapsedTime = 0,
     this.amountDue = 0.0,
     this.paymentStatus,
-    this.transactionId,
     this.billCode,
   });
 
@@ -91,7 +89,6 @@ class UserModel {
       'ElapsedTime': elapsedTime,
       'AmountDue': amountDue,
       'PaymentStatus': paymentStatus,
-      'TransactionId': transactionId,
       'BillCode': billCode,
     };
   }

@@ -5,10 +5,10 @@ import 'package:swiftpark_new/data/repositories.authentication/authentication/au
 import 'package:swiftpark_new/data/repositories.authentication/user/user_repository.dart';
 import 'package:swiftpark_new/features/authentication/popups/full_screen_loader.dart';
 import 'package:swiftpark_new/features/authentication/screen/signup/verify_email.dart';
+import 'package:swiftpark_new/features/personalization/controllers/user_controller.dart';
 import 'package:swiftpark_new/features/personalization/models/user_model.dart';
 import 'package:swiftpark_new/utils/constants/image_strings.dart';
 import 'package:swiftpark_new/utils/helpers/network_manager.dart';
-
 
 class SignupController extends GetxController {
   static SignupController get instance => Get.find();
@@ -75,7 +75,8 @@ class SignupController extends GetxController {
 
       final userRepository = Get.put(UserRepository());
       await userRepository.saveUserRecord(newUser);
-
+      final userController = Get.find<UserController>();
+      await userController.fetchUserRecord();
       //Remove Loader
       SwiftFullScreenLoader.stopLoading();
 

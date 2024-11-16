@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class FirebaseAuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -10,8 +11,14 @@ class FirebaseAuthService {
 
   // Check if email is verified
   Future<bool> isEmailVerified() async {
-    await _auth.currentUser?.reload();
-    return _auth.currentUser?.emailVerified ?? false;
+    try {
+      await _auth.currentUser?.reload();
+      return _auth.currentUser?.emailVerified ?? false;
+    } catch (e) {
+      // Log error to Firebase Crashlytics or console
+      FirebaseCrashlytics.instance.recordError(e, null);
+      return false; // Consider returning false if there's an error
+    }
   }
 
   // Sign out
