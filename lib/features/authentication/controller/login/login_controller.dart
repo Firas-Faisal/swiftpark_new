@@ -78,6 +78,8 @@ class LoginController extends GetxController {
 
       final userCredential = await AuthenticationRepository.instance
           .logInWithEmailAndPassword(email.text.trim(), password.text.trim());
+      await userController.markUserAsActive(userCredential.user!.uid);
+
       // Run these operations in parallel
       await Future.wait([
         userController.saveUserRecord(userCredential),
@@ -102,46 +104,6 @@ class LoginController extends GetxController {
     }
   }
 
-  // Future<void> emailAndPasswordSignIn() async {
-  //   try {
-  //     // Start Loader
-  //     SwiftFullScreenLoader.openLoadingDialog(
-  //         'Logging you in...', SwiftImages.docerAnimation);
-
-  //     // Check internet connection
-  //     final isConnected = await NetworkManager.instance.isConnected();
-  //     if (!isConnected) {
-  //       SwiftFullScreenLoader.stopLoading();
-  //       return;
-  //     }
-
-  //     // Validate form
-  //     if (!loginFormKey.currentState!.validate()) {
-  //       SwiftFullScreenLoader.stopLoading();
-  //       return;
-  //     }
-
-  //     // Save Data if Remember me selected
-  //     if (rememberMe.value) {
-  //       localStorage.write('REMEMBER_ME_EMAIL', email.text.trim());
-  //       localStorage.write('REMEMBER_ME_PASSWORD', password.text.trim());
-  //     }
-
-  //     // Login user in the Firebase Authentication
-  //     final userCredential = await AuthenticationRepository.instance
-  //         .logInWithEmailAndPassword(email.text.trim(), password.text.trim());
-
-  //     // Stop Loader
-  //     SwiftFullScreenLoader.stopLoading();
-
-  //     // Redirect to appropriate screen
-  //     AuthenticationRepository.instance.screenRedirect();
-  //   } catch (e) {
-  //     SwiftFullScreenLoader.stopLoading();
-  //     SwiftLoaders.errorSnackBar(title: 'Oh snap!', message: e.toString());
-  //   }
-  // }
-
   // Google Sign in
   Future<void> googleSignIn() async {
     try {
@@ -157,35 +119,30 @@ class LoginController extends GetxController {
       // Login user in Firebase Authentication
       final userCredentials =
           await AuthenticationRepository.instance.signInWithGoogle();
+      if (userCredentials?.user != null) {
+        // Mark user as active
+        if (userCredentials?.user?.uid != null) {
+          await UserController.instance
+              .markUserAsActive(userCredentials!.user!.uid);
+        }
 
-      // Save user record and wait for it to complete
-      await userController.saveUserRecord(userCredentials);
+        // Save user record if it's a first-time sign-in
+        await UserController.instance.saveUserRecord(userCredentials);
 
-      // Important: Wait for the user data to be properly fetched
-      await userController.fetchUserRecord();
+        // Fetch user data
+        await UserController.instance.fetchUserRecord();
 
-      SwiftFullScreenLoader.stopLoading();
+        SwiftFullScreenLoader.stopLoading();
 
-      // Only redirect after we're sure we have the user data
-      AuthenticationRepository.instance.screenRedirect();
+        // Only redirect after we're sure we have the user data
+        AuthenticationRepository.instance.screenRedirect();
+      }
     } catch (e) {
       SwiftFullScreenLoader.stopLoading();
       SwiftLoaders.errorSnackBar(
         title: 'Oh snap!',
         message: e.toString(),
       );
-    }
-  }
-
-  // Method to log out the user
-  Future<void> logout() async {
-    try {
-      await AuthenticationRepository.instance
-          .logout(); // Call logout from repository
-      // Any additional cleanup can be done here if necessary
-    } catch (e) {
-      // Handle logout errors, show a snack bar or dialog
-      SwiftLoaders.errorSnackBar(title: 'Logout Failed', message: e.toString());
     }
   }
 }

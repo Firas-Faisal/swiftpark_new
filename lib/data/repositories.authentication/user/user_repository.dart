@@ -62,29 +62,6 @@ class UserRepository extends GetxController {
     }
   }
 
-  // Function to get user data from Firebase based on user ID
-  // Future<UserModel> fetchUserDetails() async {
-  //   try {
-  //     final documentSnapshot = await _db
-  //         .collection('Users')
-  //         .doc(AuthenticationRepository.instance.authUser?.uid)
-  //         .get();
-  //     if (documentSnapshot.exists) {
-  //       return UserModel.fromSnapshot(documentSnapshot);
-  //     } else {
-  //       return UserModel
-  //           .empty(); // or handle the case where the user is not found
-  //     }
-  //   } on FirebaseException catch (e) {
-  //     throw SwiftFirebaseAuthException(e.code).message;
-  //   } on FormatException catch (_) {
-  //     throw const SwiftFormatException();
-  //   } on PlatformException catch (e) {
-  //     throw SwiftPlatformException(e.code).message;
-  //   } catch (e) {
-  //     throw 'An error occurred. Please try again later';
-  //   }
-  // }
   Future<UserModel> fetchUserDetails() async {
     try {
       final doc = await _db
@@ -101,23 +78,6 @@ class UserRepository extends GetxController {
     return UserModel.empty();
   }
 
-  // Function to update user data in Firebase
-  // Future<void> updateUserDetails(UserModel updatedUser) async {
-  //   try {
-  //     await _db
-  //         .collection('Users')
-  //         .doc(updatedUser.id)
-  //         .update(updatedUser.toJson());
-  //   } on FirebaseException catch (e) {
-  //     throw SwiftFirebaseAuthException(e.code).message;
-  //   } on FormatException catch (_) {
-  //     throw const SwiftFormatException();
-  //   } on PlatformException catch (e) {
-  //     throw SwiftPlatformException(e.code).message;
-  //   } catch (e) {
-  //     throw 'An error occurred. Please try again later';
-  //   }
-  // }
   Future<void> updateUserDetails(UserModel updatedUser) async {
     try {
       await _db
@@ -129,23 +89,6 @@ class UserRepository extends GetxController {
     }
   }
 
-  //Update any field in specific Users Collection
-  // Future<void> updateSingleField(Map<String, dynamic> json) async {
-  //   try {
-  //     await _db
-  //         .collection('Users')
-  //         .doc(AuthenticationRepository.instance.authUser?.uid)
-  //         .update(json);
-  //   } on FirebaseException catch (e) {
-  //     throw SwiftFirebaseAuthException(e.code).message;
-  //   } on FormatException catch (_) {
-  //     throw const SwiftFormatException();
-  //   } on PlatformException catch (e) {
-  //     throw SwiftPlatformException(e.code).message;
-  //   } catch (e) {
-  //     throw 'An error occurred. Please try again later';
-  //   }
-  // }
   Future<void> updateSingleField(Map<String, dynamic> updates) async {
     try {
       final userId = AuthenticationRepository.instance.authUser?.uid;
@@ -155,21 +98,7 @@ class UserRepository extends GetxController {
       _handleError(e);
     }
   }
-
-  //Function to remove user data from Firebase
-  // Future<void> removeUserRecord(String userId) async {
-  //   try {
-  //     await _db.collection('Users').doc(userId).delete();
-  //   } on FirebaseException catch (e) {
-  //     throw SwiftFirebaseAuthException(e.code).message;
-  //   } on FormatException catch (_) {
-  //     throw const SwiftFormatException();
-  //   } on PlatformException catch (e) {
-  //     throw SwiftPlatformException(e.code).message;
-  //   } catch (e) {
-  //     throw 'An error occurred. Please try again later';
-  //   }
-  // }
+ 
   Future<void> removeUserRecord(String userId) async {
     try {
       await _db.collection('Users').doc(userId).delete();

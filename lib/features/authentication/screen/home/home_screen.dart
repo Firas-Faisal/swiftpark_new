@@ -201,3 +201,26 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+
+class ActiveUsersWidget extends StatelessWidget {
+  const ActiveUsersWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final userController = UserController.instance;
+
+    return StreamBuilder<int>(
+      stream: userController.getActiveUserCount(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const CircularProgressIndicator();
+        }
+
+        return Text(
+          'Active Users: ${snapshot.data}',
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        );
+      },
+    );
+  }
+}

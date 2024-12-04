@@ -191,11 +191,22 @@ class AuthenticationRepository extends GetxController {
     }
   }
 
-  /// Logout user
   Future<void> logout() async {
     try {
+      final userId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (userId != null) {
+        // Remove user from the active user list
+        await UserController.instance.removeUserFromActiveList(userId);
+      }
+
+      // Sign out from Google (if signed in with Google)
       await GoogleSignIn().signOut();
+
+      // Sign out from Firebase Authentication
       await _authService.signOut();
+
+      // Redirect to login screen
       Get.offAll(() => const LoginScreen());
     } catch (e) {
       _logError('Logout error', e);

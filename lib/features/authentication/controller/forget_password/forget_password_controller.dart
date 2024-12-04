@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:swiftpark_new/common/widget/loader/loaders.dart';
@@ -6,7 +8,6 @@ import 'package:swiftpark_new/features/authentication/popups/full_screen_loader.
 import 'package:swiftpark_new/features/authentication/screen/password_configuration/reset_password.dart';
 import 'package:swiftpark_new/utils/constants/image_strings.dart';
 import 'package:swiftpark_new/utils/helpers/network_manager.dart';
-
 
 class ForgetPasswordController extends GetxController {
   static ForgetPasswordController get instance => Get.find();
@@ -20,6 +21,17 @@ class ForgetPasswordController extends GetxController {
     try {
       SwiftFullScreenLoader.openLoadingDialog(
           'Sending password reset email...', SwiftImages.docerAnimation);
+
+      final emailExists = await checkIfEmailExists(email.text.trim());
+
+      if (!emailExists) {
+        SwiftLoaders.errorSnackBar(
+            title: 'Email Not Found',
+            message: 'No account exists with this email address');
+        SwiftFullScreenLoader.stopLoading();
+
+        return;
+      }
 
       //Check internet connection
       final isConnected = await NetworkManager.instance.isConnected();
@@ -51,6 +63,38 @@ class ForgetPasswordController extends GetxController {
     } catch (e) {
       SwiftFullScreenLoader.stopLoading();
       SwiftLoaders.errorSnackBar(title: 'Error', message: e.toString());
+    }
+  }
+
+  Future<bool> checkIfEmailExists(String email) async {
+    try {
+      // Check for empty or invalid email
+
+      // Query Firestore collection for users to check if email exists
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('Users') // Replace with your actual users collection name
+          .where('Email', isEqualTo: email.toLowerCase().trim())
+          .limit(1)
+          .get();
+      if (email.isEmpty) {
+        SwiftLoaders.errorSnackBar(
+            title: 'Invalid Email', message: 'Please enter a valid email');
+        return false;
+      }
+      // Return true if any documents are found, false otherwise
+      return querySnapshot.docs.isNotEmpty;
+    } catch (e) {
+      // Log the error
+      if (kDebugMode) {
+        print('Error checking email existence: $e');
+      }
+
+      // Optionally show a specific error loader
+      SwiftLoaders.errorSnackBar(
+          title: 'Check Failed',
+          message: 'Unable to verify email. Please try again.');
+
+      return false;
     }
   }
 

@@ -358,4 +358,53 @@ class UserController extends GetxController {
       });
     }
   }
+
+  Future<void> markUserAsActive(String userId) async {
+    try {
+      // Fetch the user's role from the database
+      final userDoc = await FirebaseFirestore.instance
+          .collection('Users')
+          .doc(userId)
+          .get();
+
+      if (userDoc.exists && userDoc.data()?['Role'] != 'admin') {
+        // Only mark the user as active if they are not an admin
+        await FirebaseFirestore.instance
+            .collection('active_users')
+            .doc(userId)
+            .set({
+          'timestamp': FieldValue
+              .serverTimestamp(), // Track the time when user became active
+        });
+        _logger.i("User $userId marked as active.");
+      } else {
+        _logger.w("User $userId is an admin and will not be marked as active.");
+      }
+    } catch (e) {
+      _logger.e("Error marking user as active: $e");
+    }
+  }
+
+  // Remove user from the active list when they log out
+  Future<void> removeUserFromActiveList(String userId) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('active_users')
+          .doc(userId)
+          .delete();
+      _logger.i("User $userId removed from active users.");
+    } catch (e) {
+      _logger.e("Error removing user from active list: $e");
+    }
+  }
+
+  // Get active user count
+  Stream<int> getActiveUserCount() {
+    return FirebaseFirestore.instance
+        .collection('active_users')
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs.length;
+    });
+  }
 }

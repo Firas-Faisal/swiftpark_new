@@ -51,62 +51,6 @@ class SettingScreen extends StatelessWidget {
               padding: const EdgeInsets.all(SwiftSizes.defaultSpace),
               child: Column(
                 children: [
-                  // Account settings
-                  // const SwiftSectionHeading(
-                  //   title: 'Account Settings',
-                  //   showActionButton: false,
-                  // ),
-                  // const SizedBox(
-                  //   height: SwiftSizes.spaceBtwItems,
-                  // ),
-
-                  // SwiftSettingsMenuTile(
-                  //   icon: Iconsax.story,
-                  //   title: 'Parking History',
-                  //   subtitle: 'View your past parking sessions',
-                  //   onTap: () {},
-                  // ),
-
-                  // SwiftSettingsMenuTile(
-                  //   icon: Iconsax.shield,
-                  //   title: 'Privacy & Security',
-                  //   subtitle: 'Update your privacy settings',
-                  //   onTap: () {},
-                  // ),
-
-                  // const SizedBox(
-                  //   height: SwiftSizes.spaceBtwSections,
-                  // ),
-
-                  // App settings
-                  const SwiftSectionHeading(
-                    title: 'App Settings',
-                    showActionButton: false,
-                  ),
-                  const SizedBox(
-                    height: SwiftSizes.spaceBtwItems,
-                  ),
-                  // SwiftSettingsMenuTile(
-                  //   icon: Iconsax.notification,
-                  //   title: 'Notifications',
-                  //   subtitle: 'Enable or disable notifications',
-                  //   onTap: () {},
-                  //   trailing: Switch(
-                  //     value: true,
-                  //     onChanged: (value) {},
-                  //   ),
-                  // ),
-                  SwiftSettingsMenuTile(
-                    icon: Iconsax.support,
-                    title: 'Help & Support',
-                    subtitle: 'Get help or contact support',
-                    onTap: () => Get.to(() => const HelpSupportScreen()),
-                  ),
-
-                  // Logout
-                  const SizedBox(
-                    height: SwiftSizes.spaceBtwSections,
-                  ),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(

@@ -2,18 +2,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:swiftpark_new/features/personalization/controllers/user_controller.dart';
 
 class HelpSupportController extends GetxController {
   // Form key for validation
   final formKey = GlobalKey<FormState>();
 
   // Text editing controllers for form fields
-  final nameController = TextEditingController();
-  final emailController = TextEditingController();
+
   final messageController = TextEditingController();
+  final controller =
+      UserController.instance; // Get the instance of UserController
 
   // Loading state
-  var isLoading = false.obs;
+  var isLoading = true.obs;
 
   // Function to submit form data to Firestore
   Future<void> submitSupportRequest() async {
@@ -28,10 +30,9 @@ class HelpSupportController extends GetxController {
     isLoading.value = true;
 
     try {
-      // Add the support request to Firestore
       await FirebaseFirestore.instance.collection('support_requests').add({
-        'name': nameController.text.trim(),
-        'email': emailController.text.trim(),
+        'name': controller.user.value.fullName,
+        'email': controller.user.value.email,
         'message': messageController.text.trim(),
         'timestamp': FieldValue.serverTimestamp(),
       });
@@ -40,9 +41,9 @@ class HelpSupportController extends GetxController {
           snackPosition: SnackPosition.BOTTOM);
 
       // Clear the fields after successful submission
-      nameController.clear();
-      emailController.clear();
+
       messageController.clear();
+      FocusScope.of(Get.context!).unfocus();
     } catch (e) {
       Get.snackbar('Error', 'Failed to submit: $e',
           snackPosition: SnackPosition.BOTTOM);
@@ -54,8 +55,7 @@ class HelpSupportController extends GetxController {
   @override
   void onClose() {
     // Dispose controllers when no longer needed
-    nameController.dispose();
-    emailController.dispose();
+
     messageController.dispose();
     super.onClose();
   }
