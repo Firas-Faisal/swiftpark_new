@@ -1,11 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SwiftPark</title>
-</head>
-<body>
   <h1>🚗 SwiftPark 🅿️</h1>
   <p><strong>Seamless Parking Made Easy</strong></p>
 
@@ -208,5 +200,3 @@
     <li><a href="https://docs.flutter.dev/">Flutter Documentation</a></li>
     <li><a href="https://pub.dev/">Flutter Packages</a></li>
   </ul>
-</body>
-</html>
