@@ -31,7 +31,7 @@ class AuthenticationRepository extends GetxController {
   @override
   void onReady() {
     super.onReady();
-    FlutterNativeSplash.remove(); // Remove the native splash screen
+    FlutterNativeSplash.remove(); 
     screenRedirect(); // Determine the screen to redirect
   }
 
@@ -51,7 +51,6 @@ class AuthenticationRepository extends GetxController {
     }
   }
 
-  /// Sign in using email and password
   Future<UserCredential> logInWithEmailAndPassword(
       String email, String password) async {
     try {

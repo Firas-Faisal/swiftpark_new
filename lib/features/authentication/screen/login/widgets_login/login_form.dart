@@ -58,11 +58,9 @@ class SwiftLoginForm extends StatelessWidget {
             const SizedBox(
               height: SwiftSizes.spaceBtwInputFields,
             ),
-            //Remember me and forget password
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                //Remember Me
                 Row(
                   children: [
                     Obx(
@@ -74,7 +72,6 @@ class SwiftLoginForm extends StatelessWidget {
                     const Text(SwiftText.rememberMe),
                   ],
                 ),
-                //Forget Password
                 TextButton(
                     onPressed: () => Get.to(() => const ForgetPassword()),
                     child: const Text(SwiftText.forgetPassword)),
@@ -82,7 +79,6 @@ class SwiftLoginForm extends StatelessWidget {
             ),
             const SizedBox(height: SwiftSizes.spaceBtwSections),
 
-            //Login Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -97,7 +93,6 @@ class SwiftLoginForm extends StatelessWidget {
             const SizedBox(
               height: SwiftSizes.spaceBtwItems,
             ),
-            //create account button
             SizedBox(
               width: double.infinity,
               child: OutlinedButton(
